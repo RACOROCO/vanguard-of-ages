@@ -1,0 +1,15 @@
+{
+  "name": "선봉장: 시대를 가르다",
+  "short_name": "선봉장",
+  "description": "원시부터 미래까지 — 시대를 진화시키며 적 기지를 부수는 라인 배틀",
+  "start_url": "./%EC%84%A0%EB%B4%89%EC%9E%A5_%EC%8B%9C%EB%8C%80%EB%A5%BC%EA%B0%80%EB%A5%B4%EB%8B%A4.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

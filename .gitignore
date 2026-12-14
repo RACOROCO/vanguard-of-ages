@@ -1,0 +1,7 @@
+# 휴대폰용 단일 파일 (빌드 결과, 15MB) — 필요할 때 tools/build_single.py로 다시 만든다
+dist/
+# 기획 문서는 공개 저장소에 올리지 않음 (드라이브에만 보관)
+AGE_BREAKER_GDD_v0.1.md
+밸런스_보정_v2.md
+사운드_연구_v0.1.md
+__pycache__/
