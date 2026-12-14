@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>선봉장: 시대를 가르다 (Vanguard of Ages)</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070d">
@@ -12,8 +12,9 @@
 <link rel="icon" href="icons/icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#05070d;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#eaf6ff;user-select:none;-webkit-user-select:none;touch-action:none}
-#game{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#000}
+html,body{width:100%;height:100%;background:#05070d;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#eaf6ff;user-select:none;-webkit-user-select:none;touch-action:none}
+#vp{position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none}
+#game{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#000}
 #cv{position:absolute;left:0;top:0;width:1280px;height:720px}
 .hidden{display:none!important}
 button{font-family:inherit;color:#eaf6ff;cursor:pointer;border:1px solid rgba(127,227,255,.45);background:linear-gradient(180deg,rgba(30,50,80,.92),rgba(12,20,36,.92));border-radius:8px;font-weight:700}
@@ -122,6 +123,7 @@ button:disabled{opacity:.42;cursor:default;box-shadow:none}
 </style>
 </head>
 <body>
+<div id="vp"></div>
 <div id="game">
   <canvas id="cv" width="1280" height="720"></canvas>
   <div id="hud" class="hidden">
@@ -151,6 +153,7 @@ button:disabled{opacity:.42;cursor:default;box-shadow:none}
   </div>
   <div id="pauseM" class="screen hidden"><div class="pbox">
     <h2>⏸ 일시정지</h2>
+    <div id="pDiag" style="text-align:center;font-size:11px;opacity:.6;margin-top:-6px"></div>
     <button id="pResume">▶ 계속하기 (P / Esc)</button>
     <button id="pRestart">↻ 이 난이도 다시 시작</button>
     <button id="pMenu">⟵ 난이도 선택으로 나가기</button>
@@ -1390,8 +1393,35 @@ cv.addEventListener('pointermove',e=>{const p=toGame(e);mouseX=p.x;mouseIn=e.poi
 cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointerleave',()=>{mouseIn=false});
 mini.addEventListener('pointerdown',e=>{const r=mini.getBoundingClientRect();G.camX=clamp((e.clientX-r.left)/r.width*WW-W/2,0,WW-W)});
 function updCamera(dt){if(G.state!=='battle')return;let v=0;if(keys.ArrowLeft)v-=900;if(keys.ArrowRight)v+=900;if(mouseIn&&!drag){if(mouseX>=0&&mouseX<50)v-=700;else if(mouseX>W-50)v+=700}G.camX=clamp(G.camX+v*dt,0,WW-W)}
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);const el=$('game');el.style.transform='scale('+s+')';el.style.left=((innerWidth-W*s)/2)+'px';el.style.top=((innerHeight-H*s)/2)+'px'}
-addEventListener('resize',fit);fit();
+// 화면 맞춤: 실제로 보이는 영역을 재서 1280×720 게임판을 비율 그대로 꽉 차게 (남는 쪽은 검은 여백)
+// 모바일 진단(12/14): 가로로 돌렸을 때 좌상단만 보이던 문제 — innerWidth만 믿지 않고 고정 요소(#vp)·visualViewport로 재고,
+//   게임판을 position:fixed로 바꿔 페이지 폭이 1280px로 늘어나지 않게 함. 회전 직후 늦게 바뀌는 값은 재측정으로 보정
+const FIT={s:1,key:'',w:0,h:0,src:''};
+function viewSize(){
+ const r=$('vp').getBoundingClientRect(),vv=window.visualViewport;
+ let w=r.width,h=r.height,ox=0,oy=0,src='vp';
+ if(vv&&vv.width>0&&(vv.scale>1.01||vv.width<w-2||vv.height<h-2)){w=vv.width;h=vv.height;ox=vv.offsetLeft;oy=vv.offsetTop;src='vv'} // 확대됐거나 주소창 등으로 보이는 영역이 더 작으면 보이는 영역 기준
+ if(!(w>50&&h>50)){w=innerWidth;h=innerHeight;src='inner'}
+ return{w,h,ox,oy,src};
+}
+function fit(){
+ const v=viewSize(),s=Math.min(v.w/W,v.h/H);if(!(s>0))return;
+ const key=[v.w,v.h,v.ox,v.oy].map(Math.round).join(',');if(key===FIT.key)return;
+ Object.assign(FIT,{s,key,w:Math.round(v.w),h:Math.round(v.h),src:v.src});
+ const el=$('game');el.style.left='0px';el.style.top='0px';
+ el.style.transform='translate('+(v.ox+(v.w-W*s)/2)+'px,'+(v.oy+(v.h-H*s)/2)+'px) scale('+s+')';
+ const d=$('pDiag');if(d)d.textContent='화면 '+FIT.w+'×'+FIT.h+' · 배율 '+s.toFixed(2)+' · '+FIT.src+' · DPR '+(devicePixelRatio||1).toFixed(1)+(innerWidth!==FIT.w?' · iw '+innerWidth:'');
+}
+const refit=()=>{FIT.key='';fit();setTimeout(fit,250);setTimeout(fit,800)};
+addEventListener('resize',refit);addEventListener('orientationchange',refit);document.addEventListener('fullscreenchange',refit);
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+setInterval(fit,600);fit();
+// 휴대폰 브라우저(앱 설치 전): 첫 터치에서 전체화면 + 가로 고정 시도 (지원하는 브라우저만, 실패해도 무시)
+addEventListener('pointerdown',()=>{
+ if(!matchMedia('(pointer:coarse)').matches||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||document.fullscreenElement)return;
+ const de=document.documentElement;const p=de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):null;
+ if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}refit()}).catch(()=>{});
+},{once:true,capture:true});
 
 // ================= 루프 =================
 let last=performance.now();
