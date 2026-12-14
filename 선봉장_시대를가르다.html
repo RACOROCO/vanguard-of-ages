@@ -100,8 +100,26 @@ button:disabled{opacity:.42;cursor:default;box-shadow:none}
 .prow input[type=range]{flex:1;accent-color:#7fe3ff;touch-action:auto;height:26px}
 .prow span{width:44px;text-align:right;font-size:13px;color:#ffd84a}
 .psep{height:1px;background:rgba(127,227,255,.2);margin:4px 0}
+/* 포탑 판매 선택 */
+#sellPick{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;padding:10px 12px;z-index:8;border-color:#ff4df0;box-shadow:0 0 18px rgba(255,77,240,.45)}
+.sp-h{font-size:14px;font-weight:800;color:#ffb3f5;text-align:center}.sp-h small{font-size:10px;font-weight:400;opacity:.8}
+#sellList{display:flex;gap:8px;justify-content:center}
+#sellList button{width:118px;padding:6px 4px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #ff4df0;box-shadow:0 0 10px rgba(255,77,240,.7),inset 0 0 8px rgba(255,77,240,.3);animation:neon 1s infinite alternate}
+#sellList button b{font-size:13px}#sellList canvas{width:60px;height:40px}
+@keyframes neon{to{box-shadow:0 0 18px rgba(255,77,240,1),inset 0 0 12px rgba(255,77,240,.5)}}
+#sellCancel{align-self:center;padding:4px 18px;font-size:12px}
+#uInfo.selling{display:none!important}
+/* 랭킹 */
+#rankM{background:rgba(2,6,14,.8);z-index:31}
+#rkTabs button{flex:1;padding:7px 0;font-size:13px}#rkTabs button.on{background:linear-gradient(180deg,#2f8fd8,#155a96);border-color:#7fe3ff}
+#rkT{width:100%;border-collapse:collapse;font-size:13px}
+#rkT th{font-size:11px;opacity:.7;font-weight:400;padding:4px;border-bottom:1px solid rgba(127,227,255,.3)}
+#rkT td{padding:5px 4px;text-align:center;border-bottom:1px solid rgba(127,227,255,.1)}
+#rkT tr.new td{background:rgba(255,216,74,.14);color:#ffe9a3}
+#rkT td.tm{color:#7fe3ff;font-weight:800;font-size:15px}
+#rkT .md1{color:#ffd84a}#rkT .md2{color:#dfe6ee}#rkT .md3{color:#e0a060}
 /* 유닛 특성창 */
-#uInfo{position:absolute;left:8px;top:68px;width:350px;padding:5px 8px;z-index:5}
+#uInfo{position:absolute;left:8px;top:84px;width:350px;padding:5px 8px;z-index:5}
 #uiHead{display:flex;align-items:center;gap:6px;font-size:13px}
 #uiHead b{flex:1;color:#bdefff}
 #uiTog{font-size:11px;padding:3px 8px}
@@ -148,6 +166,7 @@ button:disabled{opacity:.42;cursor:default;box-shadow:none}
     </div>
     <div id="turPanel" class="panel hidden"></div>
     <div id="uInfo" class="panel"><div id="uiHead"><b>📖 유닛 특성</b><button id="uiTog"></button></div><div id="uiTabs"></div><div id="uiBody"></div></div>
+    <div id="sellPick" class="panel hidden"><div class="sp-h">🔻 판매할 포탑을 선택하세요 <small>(전장의 빛나는 포탑을 눌러도 됨)</small></div><div id="sellList"></div><button id="sellCancel">취소 (Esc)</button></div>
     <div id="banner"></div>
     <div id="warn"></div>
   </div>
@@ -165,12 +184,18 @@ button:disabled{opacity:.42;cursor:default;box-shadow:none}
     <div class="prow"><label>화면 흔들림</label><button id="pShake"></button></div>
     <div class="prow"><label>유닛 특성창</label><button id="pInfo"></button></div>
   </div></div>
+  <div id="rankM" class="screen hidden"><div class="pbox" style="width:640px">
+    <h2>🏆 클리어 랭킹 TOP 10</h2>
+    <div id="rkTabs" style="display:flex;gap:6px"></div>
+    <table id="rkT"></table>
+    <button id="rkClose">닫기</button>
+  </div></div>
   <div id="menu" class="screen">
     <div id="title">선봉장</div>
     <div id="sub">시대를 가르다</div>
-    <div id="en">VANGUARD OF AGES</div>
+    <div id="en">VANGUARD OF AGES</div><div id="ver" style="position:absolute;right:14px;bottom:10px;font-size:11px;opacity:.55"></div>
     <div id="diffs"></div>
-    <div id="menuOpt"><button id="shakeB"></button><button id="sndOnB"></button><button id="bgmB"></button><button id="sfxB"></button><button id="resetB">기록 초기화</button></div>
+    <div id="menuOpt"><button id="rankB">🏆 랭킹</button><button id="shakeB"></button><button id="sndOnB"></button><button id="bgmB"></button><button id="sfxB"></button><button id="resetB">기록 초기화</button></div>
     <div id="help">적을 잡아 <b>골드</b>(생산)와 <b>경험치</b>(시대 진화)를 모아 상대 기지를 먼저 부수세요.<br>
       ★ 선봉장은 아군 줄을 뚫고 가장 먼저 적진에 박힙니다. 출격 중 <b>R</b>로 <b>복귀</b>시키면 진영으로 돌아가 사라지고 60초 뒤 체력이 가득 찬 채로 다시 소환할 수 있습니다. 돌아가는 도중 R을 다시 누르면 <b>재진격</b>합니다.<br>
       단축키 1~4 유닛 · Q 포탑 · E 특수 공격 · R 소환/복귀/재진격 · T 영웅 레벨업 · F 궁극기 · Space 진화 · ←→ 카메라 · P/Esc 일시정지·설정 · M 소리</div>
@@ -257,6 +282,8 @@ const SPECIALS=[
  {ko:'융단 폭격',cd:80,n:15,base:700,splash:60,k:'carpet'},
  {ko:'궤도 레이저',cd:90,n:24,base:3000,splash:70,k:'laser'},
 ].map((s,e)=>Object.assign(s,{dmg:Math.round(s.base*S[e]/S_OLD[e])}));
+// 기지 자동 회복: 마지막 피격 후 delay초가 지나면 초당 최대 체력의 idle 비율, 공격받는 중에도 combat 비율로 아주 조금씩
+const BASE_REGEN={idle:.005,combat:0,delay:8,fade:540}; // 8초간 피격 없을 때 초당 최대체력 0.5% 회복, 9분에 걸쳐 0으로 감소(장기전 교착 방지)
 const DEPOT=[{r:2,cap:1000,c:0},{r:4,cap:2500,c:150},{r:7,cap:6000,c:500},{r:11,cap:15000,c:1500},{r:16,cap:40000,c:4000},{r:24,cap:100000,c:10000}];
 const HERO={first:20,spd:110,recallCd:60,baseMul:.15,
  // recallCd: 진영으로 복귀해 사라진 뒤 재소환까지 대기(초). 재소환하면 체력이 가득 찬 상태로 나옴. 출격 시간 제한 없음 — 복귀·재진격은 플레이어가 결정
@@ -276,9 +303,12 @@ const DIFFS=[
 // ================= 저장 =================
 const SAVE_KEY='voa_save_v1';
 const SND_DEF={on:true,bgm:.6,sfx:.8};
-let SAVE={unlock:0,stars:[0,0,0,0],best:[0,0,0,0],shake:true,uinfo:true,snd:Object.assign({},SND_DEF)};
+const GAME_VER='0.4.0';
+let SAVE={unlock:0,stars:[0,0,0,0],best:[0,0,0,0],rank:[[],[],[],[]],shake:true,uinfo:true,snd:Object.assign({},SND_DEF)};
 try{Object.assign(SAVE,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){}
 SAVE.snd=Object.assign({},SND_DEF,SAVE.snd||{});
+if(!Array.isArray(SAVE.rank)||SAVE.rank.length!==4)SAVE.rank=[[],[],[],[]];
+SAVE.best.forEach((b,i)=>{if(b&&!SAVE.rank[i].length)SAVE.rank[i].push({t:b,at:0})}); // 랭킹 도입 전 최단 기록은 날짜 없이 옮김
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 
 // ================= 사운드 (BGM · 효과음) =================
@@ -403,7 +433,7 @@ function startBattle(d,opt={}){
  if(G.auto){SD[0].ai={cfg:Object.assign({},DIFFS[1],Q.get('sym')?{}:{hero:0,special:1}),think:1,evoDelay:-1,nextRush:0}}
  G.state='battle';
  $('menu').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');
- buildUnitButtons();refreshTurPanel();uiTab=-1;$('pauseM').classList.add('hidden');buildUInfo();
+ buildUnitButtons();refreshTurPanel();uiTab=-1;$('pauseM').classList.add('hidden');exitSell();buildUInfo();
 }
 
 // ================= 유닛 생성 =================
@@ -454,7 +484,7 @@ function kill(v,att){
  if(G.fx){deathFx(v);if(att.side===0)addText(v.x,v.y-30,'+'+Math.round(kg),'#ffd84a',13,1)}
 }
 function damageBase(side,amt,x){
- const s=SD[side];if(G.over)return;s.base.hp-=amt;sfx('baseHit',x);
+ const s=SD[side];if(G.over)return;s.base.hp-=amt;s.base.hitT=G.t;sfx('baseHit',x);
  if(G.fx&&Math.random()<.5)burst(x,rnd(470,590),6,eraDebris(s.age),{sp:160,grav:500,life:.7,size:3});
  if(s.base.hp<=0){s.base.hp=0;endGame(1-side)}
 }
@@ -692,6 +722,7 @@ function buildTurret(side,tier){
  if(idx<0){let worst=1e9;for(let i=0;i<s.slotN;i++){const v=s.slots[i].def.cost;if(v<worst){worst=v;idx=i}}if(s.slots[idx].def.cost>=def.cost)return false;s.gold+=s.slots[idx].def.cost*.5}
  s.gold-=def.cost;s.slots[idx]={def,cd:.5,anim:0};return true;
 }
+function sellSlot(side,i){const s=SD[side],t=s.slots[i];if(!t)return false;s.gold+=t.def.cost*.5;s.slots[i]=null;return true}
 function sellTurret(side){const s=SD[side];for(let i=3;i>=0;i--)if(s.slots[i]){s.gold+=s.slots[i].def.cost*.5;s.slots[i]=null;return true}return false}
 
 // ================= 적 AI =================
@@ -736,6 +767,7 @@ function update(dt){
  for(const s of SD){
   s.gold=Math.min(DEPOT[s.depot].cap,s.gold+income(s)*dt);
   s.spCd=Math.max(0,s.spCd-dt);s.bgT+=dt;if(s.evoAnim>0)s.evoAnim-=dt;
+  if(!G.over&&s.base.hp<s.base.max){const idle=G.t-(s.base.hitT??-99)>BASE_REGEN.delay;s.base.hp=Math.min(s.base.max,s.base.hp+s.base.max*(idle?BASE_REGEN.idle:BASE_REGEN.combat)*Math.max(0,1-G.t/BASE_REGEN.fade)*dt)}
   updProd(s,dt);updHeroSide(s,dt);updTurrets(s,dt);updAI(s,dt);
  }
  for(const u of G.units)if(!u.dead)updUnit(u,dt);
@@ -1065,14 +1097,16 @@ function drawHeavy(g,u){
   g.fillStyle='#6b6590';g.beginPath();g.roundRect(-38,-74,16,12,4);g.fill();break}
  }
 }
+// 선봉장 색: 아군 = 하늘색 네온, 적 = 진홍색 (오라·갑옷 테두리·발밑 고리·체력바·머리 위 표시)
+const HERO_COL=[{main:'#3fe6ff',aura:'rgba(63,230,255,.55)',bar:'#3fe6ff',tag:'★ 아군'},{main:'#ff3d5a',aura:'rgba(255,61,90,.55)',bar:'#ff3d5a',tag:'☠ 적'}];
 function drawHero(g,u){
  const e=u.e,a=u.anim;
- const rg=g.createRadialGradient(0,-30,4,0,-30,40);rg.addColorStop(0,'rgba(255,220,100,.45)');rg.addColorStop(1,'rgba(255,200,60,0)');g.fillStyle=rg;g.fillRect(-40,-70,80,80);
+ const HC=HERO_COL[u.side];const rg=g.createRadialGradient(0,-30,4,0,-30,44);rg.addColorStop(0,HC.aura);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(-40,-70,80,80);
  const cape=e===1?'#b3201f':null;
  if(cape){g.fillStyle=cape;poly(g,[[-5,-30],[-20,-6+Math.sin(u.walk)*3],[-8,-4],[2,-28]]);g.fill()}
  legs(g,u,['#6b4a2a','#5a5048','#e8e0d0','#1a1a1a','#14182a'][e]);
  torso(g,['#8a8a8a','#c0c6ce','#b3201f','#222','#1a1f2e'][e]);
- g.strokeStyle='#ffd84a';g.lineWidth=1.5;g.beginPath();g.roundRect(-6.5,-31,13,16,3);g.stroke();
+ g.strokeStyle=HC.main;g.lineWidth=2;g.beginPath();g.roundRect(-6.5,-31,13,16,3);g.stroke();
  headC(g,e===4?'#222838':SKIN);
  if(e===0){g.fillStyle='#8f8f8f';g.beginPath();g.arc(0,-39,7.5,Math.PI*.9,Math.PI*2.1);g.fill();poly(g,[[-5,-44],[-3,-50],[-1,-44]],'#8f8f8f');poly(g,[[2,-44],[4,-50],[6,-44]],'#8f8f8f');
   g.save();g.translate(4,-26);g.rotate(-1.5+a*2.4);line(g,0,0,0,-24,'#5a3a1a',3.5);poly(g,[[0,-26],[12,-20],[12,-12],[0,-16]],'#141418');g.restore()}
@@ -1086,6 +1120,7 @@ function drawUnitAt(g,u){
  if(u.hero&&u.trail&&u.trail.length){g.save();g.globalAlpha=.25;for(const t of u.trail){g.save();g.translate(t.x,t.y);g.scale(dir*1.35,1.35);drawHero(g,u);g.restore()}g.restore()}
  g.save();g.translate(u.x,u.y);
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,1,u.big?36:12,4,0,0,7);g.fill();
+ if(u.hero){const HC=HERO_COL[u.side],pu=.6+.4*Math.sin(G.t*6);g.strokeStyle=HC.main;g.globalAlpha=pu;g.lineWidth=3;g.shadowColor=HC.main;g.shadowBlur=12;g.beginPath();g.ellipse(0,1,26,7,0,0,7);g.stroke();g.shadowBlur=0;g.globalAlpha=1}
  const sc=u.hero?1.35:1;g.scale(dir*sc,sc);
  if(u.hitF>0)g.globalAlpha=.55;
  if(u.hero)drawHero(g,u);else if(u.role==='hv')drawHeavy(g,u);else drawMan(g,u);
@@ -1093,8 +1128,8 @@ function drawUnitAt(g,u){
  if(u.buffT>0){g.fillStyle='#ffd84a';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('▲',u.x,u.y-(u.big?90:62))}
  if(u.stun>0.35){g.fillStyle='#fff';g.font='12px sans-serif';g.textAlign='center';g.fillText('✦',u.x+Math.sin(G.t*12)*8,u.y-(u.big?96:66))}
  const top=u.y-(u.hero?80:u.big?(u.e===4?132:u.e===1?84:70):54);
- if(u.hero||u.hp<u.max){const bw=u.hero?40:u.big?40:24;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(u.x-bw/2-1,top-1,bw+2,5);g.fillStyle=u.hero?'#ffd84a':u.side?'#ff5a5a':'#4fd1ff';g.fillRect(u.x-bw/2,top,bw*clamp(u.hp/u.max,0,1),3)}
- if(u.hero){const lv=SD[u.side].hero.lvl;g.font='bold 13px "Malgun Gothic"';g.textAlign='center';g.fillStyle='#ffd84a';g.strokeStyle='#000';g.lineWidth=3;g.strokeText('★ '+lv,u.x,top-6);g.fillText('★ '+lv,u.x,top-6)}
+ if(u.hero||u.hp<u.max){const bw=u.hero?40:u.big?40:24;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(u.x-bw/2-1,top-1,bw+2,5);g.fillStyle=u.hero?HERO_COL[u.side].bar:u.side?'#ff5a5a':'#4fd1ff';g.fillRect(u.x-bw/2,top,bw*clamp(u.hp/u.max,0,1),3)}
+ if(u.hero){const lv=SD[u.side].hero.lvl,HC=HERO_COL[u.side],tx=HC.tag+' Lv'+lv;g.font='bold 13px "Malgun Gothic"';g.textAlign='center';g.fillStyle=HC.main;g.strokeStyle='#000';g.lineWidth=3;const ty=top-6-(u.side?16:0);g.strokeText(tx,u.x,ty);g.fillText(tx,u.x,ty)} // 적 선봉장 이름표는 한 줄 위(겹침 방지)
 }
 
 // ================= 기지·포탑 그리기 =================
@@ -1208,7 +1243,7 @@ function render(t){
  drawBase(SD[0],t);drawBase(SD[1],t);
  for(const s of SD)if(s.slots[2]&&s.slots[2].def.k==='pool'||s.slots.some(x=>x&&x.def.k==='pool')){const f=baseFront(s.id),dir=s.id?-1:1;ctx.fillStyle='rgba(20,15,10,.65)';ctx.beginPath();ctx.ellipse(f+dir*75,GY+4,80,7,0,0,7);ctx.fill()}
  const list=G.units.slice().sort((a,b)=>a.y-b.y);for(const u of list)drawUnitAt(ctx,u);
- drawProjs(ctx);drawFx(ctx);
+ drawProjs(ctx);drawFx(ctx);drawSellMarks(ctx);
  ctx.restore();ctx.restore();
  // 시대 조명 톤
  if(G.flash){ctx.globalAlpha=clamp(G.flash.t/G.flash.max,0,1)*.6;ctx.fillStyle=G.flash.color;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
@@ -1250,7 +1285,7 @@ function refreshTurPanel(){
  TURRETS[s.age].forEach((d,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="120" height="80"></canvas><b>'+d.ko+'</b><span style="color:#ffd84a">'+d.cost+'G</span>';b.onclick=()=>{act(()=>buildTurret(0,i),'build')};p.appendChild(b);
   const c=b.querySelector('canvas'),g=c.getContext('2d');g.save();g.translate(60,70);g.scale(2,2);drawTurret(g,{def:d,anim:0},0,0,0,0);g.restore();b.dataset.cost=d.cost});
  const sb=document.createElement('button');sb.id='slotB';sb.onclick=()=>act(()=>buySlot(0),'coin');p.appendChild(sb);
- const sl=document.createElement('button');sl.innerHTML='<b>판매</b><small>마지막 포탑 50% 환급</small>';sl.onclick=()=>act(()=>sellTurret(0),'coin');p.appendChild(sl);
+ const sl=document.createElement('button');sl.innerHTML='<b>판매</b><small>골라서 50% 환급</small>';sl.onclick=()=>enterSell();p.appendChild(sl);
 }
 let lastHud=0;
 function updateHUD(){
@@ -1289,7 +1324,7 @@ function buildMenu(){
  DIFFS.forEach((d,i)=>{const b=document.createElement('button');b.className='db';const lock=i>SAVE.unlock;
   b.innerHTML=(lock?'🔒 ':'')+d.ko+'<small>'+(lock?DIFFS[i-1].ko+' 클리어 시 해금':d.desc)+'</small><small style="color:#ffd84a">'+(SAVE.stars[i]?'★'.repeat(SAVE.stars[i]):'☆')+(SAVE.best[i]?' · 최단 '+fmtT(SAVE.best[i]):'')+'</small>';
   b.disabled=lock;b.onclick=()=>startBattle(i);box.appendChild(b)});
- $('shakeB').textContent='화면 흔들림: '+(SAVE.shake?'켜짐':'꺼짐');
+ $('shakeB').textContent='화면 흔들림: '+(SAVE.shake?'켜짐':'꺼짐');$('ver').textContent='v'+GAME_VER;
  const pc=v=>Math.round(v*100)+'%';
  $('sndOnB').textContent='소리: '+(SAVE.snd.on?'켜짐':'꺼짐')+' (M)';$('bgmB').textContent='음악 '+pc(SAVE.snd.bgm);$('sfxB').textContent='효과음 '+pc(SAVE.snd.sfx);
  $('bgmB').disabled=$('sfxB').disabled=!SAVE.snd.on;
@@ -1307,13 +1342,13 @@ function showResult(){
  $('hud').classList.add('hidden');$('result').classList.remove('hidden');$('turPanel').classList.add('hidden');
  $('resT').textContent=win?'승리':'패배';$('resT').style.color=win?'#7fe3ff':'#ff7a6a';
  $('resS').textContent=win?'★'.repeat(d.stars):'';
- if(win){SAVE.stars[G.diff]=Math.max(SAVE.stars[G.diff],d.stars);SAVE.unlock=Math.max(SAVE.unlock,Math.min(3,G.diff+1));if(!SAVE.best[G.diff]||G.t<SAVE.best[G.diff])SAVE.best[G.diff]=G.t;save()}
- $('resD').innerHTML='난이도 '+d.ko+' · 플레이 시간 '+fmtT(G.t)+'<br>처치 '+G.kills+' · 최고 선봉장 레벨 '+G.maxHero+' · 도달 시대 '+AGES[SD[0].age].ko+(win&&G.diff<3?'<br><b style="color:#ffd84a">'+DIFFS[G.diff+1].ko+' 해금!</b>':'');
+ let rk=-1;if(win){rk=addRank(G.diff);SAVE.stars[G.diff]=Math.max(SAVE.stars[G.diff],d.stars);SAVE.unlock=Math.max(SAVE.unlock,Math.min(3,G.diff+1));if(!SAVE.best[G.diff]||G.t<SAVE.best[G.diff])SAVE.best[G.diff]=G.t;save()}
+ $('resD').innerHTML='난이도 '+d.ko+' · 플레이 시간 '+fmtT(G.t)+'<br>처치 '+G.kills+' · 최고 선봉장 레벨 '+G.maxHero+' · 도달 시대 '+AGES[SD[0].age].ko+(win&&G.diff<3?'<br><b style="color:#ffd84a">'+DIFFS[G.diff+1].ko+' 해금!</b>':'')+(rk>=0?'<br><b style="color:#7fe3ff">🏆 '+DIFFS[G.diff].ko+' 랭킹 '+(rk+1)+'위 기록!</b>':'');
 }
 $('againB').onclick=()=>startBattle(G.diff);
 $('menuB').onclick=()=>toMenu();
 $('shakeB').onclick=()=>{SAVE.shake=!SAVE.shake;save();buildMenu()};
-$('resetB').onclick=()=>{if(confirm('기록을 초기화할까요?')){SAVE={unlock:0,stars:[0,0,0,0],best:[0,0,0,0],shake:true,snd:SAVE.snd};save();buildMenu()}};
+$('resetB').onclick=()=>{if(confirm('기록을 초기화할까요?')){SAVE={unlock:0,stars:[0,0,0,0],best:[0,0,0,0],rank:[[],[],[],[]],shake:true,uinfo:SAVE.uinfo,snd:SAVE.snd};save();buildMenu()}};
 
 
 // ================= 유닛 특성창 (좌상단, 접기/펼치기) =================
@@ -1346,6 +1381,42 @@ function buildUInfo(){
  });
 }
 $('uiTog').onclick=()=>{SAVE.uinfo=!SAVE.uinfo;save();sfx('click',null,{v:.6});buildUInfo();syncPause()};
+
+
+// ================= 포탑 판매: 골라서 팔기 =================
+function enterSell(){
+ const s=SD[0],list=$('sellList');if(!s.slots.some(x=>x)){sfx('deny');banner('판매할 포탑이 없습니다');return}
+ G.sellMode=true;G.camX=0;list.innerHTML='';$('uInfo').classList.add('selling');
+ s.slots.forEach((t,i)=>{if(!t)return;const b=document.createElement('button');
+  b.innerHTML='<canvas width="120" height="80"></canvas><b>'+(i+1)+'번 자리</b><span>'+t.def.ko+'</span><span style="color:#ffd84a">+'+Math.round(t.def.cost*.5).toLocaleString()+'G</span>';
+  const g=b.querySelector('canvas').getContext('2d');g.save();g.translate(60,70);g.scale(2,2);drawTurret(g,{def:t.def,anim:0},0,0,0,0);g.restore();
+  b.onclick=()=>pickSell(i);list.appendChild(b)});
+ $('sellPick').classList.remove('hidden');sfx('click');banner('판매할 포탑을 선택하세요');
+}
+function exitSell(){G.sellMode=false;$('uInfo').classList.remove('selling');$('sellPick').classList.add('hidden')}
+function pickSell(i){const t=SD[0].slots[i];if(t&&sellSlot(0,i)){sfx('coin');banner(t.def.ko+' 판매 — +'+Math.round(t.def.cost*.5).toLocaleString()+'G')}exitSell()}
+function drawSellMarks(g){ // 판매 선택 중: 아군 포탑에 네온 테두리 + 번호
+ if(!G.sellMode)return;const s=SD[0],pu=.55+.45*Math.sin(G.t*8+performance.now()/120);
+ s.slots.forEach((t,i)=>{if(!t)return;const p=turretPos(0,i);g.save();g.strokeStyle='#ff4df0';g.lineWidth=3;g.shadowColor='#ff4df0';g.shadowBlur=16;g.globalAlpha=pu;
+  g.beginPath();g.roundRect(p.x-36,p.y-40,72,42,8);g.stroke();g.globalAlpha=1;g.shadowBlur=0;g.font='bold 15px "Malgun Gothic"';g.textAlign='left';g.fillStyle='#ffb3f5';g.strokeStyle='#000';g.lineWidth=3;g.strokeText((i+1)+'번',p.x+42,p.y-14);g.fillText((i+1)+'번',p.x+42,p.y-14);g.restore()});
+}
+$('sellCancel').onclick=()=>{exitSell();sfx('click')};
+
+
+// ================= 랭킹 (난이도별 클리어 타임 TOP 10, 기기에 저장) =================
+let rkTab=0,rkNew=null;
+function addRank(d){const e={t:G.t,at:Date.now(),age:SD[0].age,hero:G.maxHero,kills:G.kills};const L=SAVE.rank[d];L.push(e);L.sort((a,b)=>a.t-b.t);SAVE.rank[d]=L.slice(0,10);const pos=SAVE.rank[d].indexOf(e);rkNew=pos>=0?e:null;return pos}
+function fmtAt(ms){if(!ms)return['이전 기록','-'];const d=new Date(ms),z=n=>String(n).padStart(2,'0');return[d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),z(d.getHours())+':'+z(d.getMinutes())]}
+function buildRank(){
+ const tabs=$('rkTabs');tabs.innerHTML='';
+ DIFFS.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.ko+' ('+SAVE.rank[i].length+')';b.className=i===rkTab?'on':'';b.onclick=()=>{rkTab=i;sfx('click',null,{v:.5});buildRank()};tabs.appendChild(b)});
+ const L=SAVE.rank[rkTab];let h='<tr><th>순위</th><th>클리어 타임</th><th>날짜</th><th>시각</th><th>도달 시대</th><th>선봉장</th><th>처치</th></tr>';
+ if(!L.length)h+='<tr><td colspan="7" style="padding:26px;opacity:.6">아직 기록이 없습니다 — '+DIFFS[rkTab].ko+'를 클리어하면 여기에 올라갑니다</td></tr>';
+ L.forEach((e,i)=>{const[dt,tm]=fmtAt(e.at);h+='<tr class="'+(e===rkNew?'new':'')+'"><td class="md'+(i+1)+'">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</td><td class="tm">'+fmtT(e.t)+'</td><td>'+dt+'</td><td>'+tm+'</td><td>'+(e.age!=null?AGES[e.age].ko:'-')+'</td><td>'+(e.hero?'Lv '+e.hero:'-')+'</td><td>'+(e.kills??'-')+'</td></tr>'});
+ $('rkT').innerHTML=h;
+}
+$('rankB').onclick=()=>{rkTab=0;for(let i=0;i<4;i++)if(SAVE.rank[i].length)rkTab=i;buildRank();$('rankM').classList.remove('hidden');sfx('click')};
+$('rkClose').onclick=()=>{$('rankM').classList.add('hidden');sfx('click')};
 
 // ================= 일시정지 설정창 =================
 function setPause(v){
@@ -1384,11 +1455,13 @@ $('turB').onclick=toggleTur;
 $('hSum').onclick=()=>act(()=>heroButton(0));$('hUp').onclick=()=>act(()=>heroLevelUpGold(0));$('hUlt').onclick=()=>act(()=>heroUlt(0));
 const keys={};
 addEventListener('keydown',e=>{keys[e.key]=true;const k=e.key.toLowerCase();if(k==='m'){toggleSnd();return}if(G.state!=='battle')return;
- if('1234'.includes(k)&&k.length===1)act(()=>enqueue(0,+k-1),'click');else if(k==='q')toggleTur();else if(k==='e')act(()=>castSpecial(0));else if(k==='r')act(()=>heroButton(0));else if(k==='t')act(()=>heroLevelUpGold(0));else if(k==='f')act(()=>heroUlt(0));else if(k===' '){act(()=>evolve(0));e.preventDefault()}else if(k==='p'||k==='escape'){setPause(!G.paused);e.preventDefault()}});
+ if('1234'.includes(k)&&k.length===1)act(()=>enqueue(0,+k-1),'click');else if(k==='q')toggleTur();else if(k==='e')act(()=>castSpecial(0));else if(k==='r')act(()=>heroButton(0));else if(k==='t')act(()=>heroLevelUpGold(0));else if(k==='f')act(()=>heroUlt(0));else if(k===' '){act(()=>evolve(0));e.preventDefault()}else if(k==='escape'&&G.sellMode){exitSell();e.preventDefault()}else if(k==='p'||k==='escape'){setPause(!G.paused);e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 let drag=null,mouseX=-1,mouseIn=false;
 function toGame(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-cv.addEventListener('pointerdown',e=>{const p=toGame(e);drag={x:p.x,cam:G.camX};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{const p=toGame(e);
+ if(G.sellMode&&SD[0]){const wx=p.x+G.camX;for(let i=0;i<4;i++){if(!SD[0].slots[i])continue;const q=turretPos(0,i);if(wx>q.x-38&&wx<q.x+70&&p.y>q.y-42&&p.y<q.y+4){pickSell(i);return}}}
+ drag={x:p.x,cam:G.camX};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const p=toGame(e);mouseX=p.x;mouseIn=e.pointerType==='mouse';if(drag)G.camX=clamp(drag.cam-(p.x-drag.x),0,WW-W)});
 cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointerleave',()=>{mouseIn=false});
 mini.addEventListener('pointerdown',e=>{const r=mini.getBoundingClientRect();G.camX=clamp((e.clientX-r.left)/r.width*WW-W/2,0,WW-W)});

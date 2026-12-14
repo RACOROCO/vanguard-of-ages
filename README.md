@@ -11,3 +11,7 @@
 
 ## 사운드
 모두 CC0 음원 — 목록과 출처: [사운드_음원목록.md](사운드_음원목록.md)
+
+## 개발 기록
+- 패치 이력: [CHANGELOG.md](CHANGELOG.md)
+- 개발 대시보드: https://racoroco.github.io/vanguard-of-ages/dashboard/ (갱신: `python tools/build_dashboard.py`)
