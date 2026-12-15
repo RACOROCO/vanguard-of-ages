@@ -106,6 +106,8 @@ BGM = {
     'gunpowder': F('bgm_gunpowder.ogg'),
     'modern': F('bgm_modern.ogg'),
     'future': F('bgm_future.ogg'),
+    'epic': F('bgm_epic.ogg'),      # 배경음 선택 2: Epic Combat — Chester01 (CC0). 캐시에 없으면 블레이드 워리어스 assets/audio/bgm/liberate.ogg 를 oga/bgm_epic.ogg 로 복사
+    'battle': F('bgm_battle.mp3'),  # 배경음 선택 3: Battle Theme A — cynicmusic (CC0). 캐시에 없으면 블레이드 워리어스 assets/audio/bgm/boss.mp3 를 oga/bgm_battle.mp3 로 복사
     'drums': F('war_drums.wav', loop=True),   # 기지 위기 때 겹쳐 트는 북 (원곡이 반복용이라 자르지 않음)
 }
 
