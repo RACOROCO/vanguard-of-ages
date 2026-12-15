@@ -90,6 +90,25 @@ feats = ''.join(f'<tr><td><span class="st {s}">{dict(done="완료", todo="예정
 iss = ''.join(f'<div class="is {lv}"><span>{E(k)}</span>{E(t)}</div>' for lv, k, t in ISSUES)
 shots = ''.join(f'<figure><img src="{shot(n)}" alt="{E(c)}"><figcaption>{E(c)}</figcaption></figure>' for n, c in
                 [('menu', '시작 화면'), ('hero', '아군(시안) vs 적(진홍) 선봉장'), ('sell', '포탑 판매 선택창'), ('rank', '클리어 랭킹 TOP 10')] if shot(n))
+# ---------- 일일 아카이브 (dashboard/archive/YYYY-MM-DD.md · /대시보드최신화 스킬이 씀) ----------
+def arc_html(md):
+    def inl(x):
+        x = E(x); x = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', x); x = re.sub(r'`(.+?)`', r'<code>\1</code>', x)
+        return re.sub(r'\[(완료|진행 중|막힘)\]', lambda m: '<span class="st %s">%s</span>' % ({'완료': 'done', '진행 중': 'warn', '막힘': 'todo'}[m.group(1)], m.group(1)), x)
+    out, depth = [], 0
+    for ln in md.split('\n'):
+        d = 2 if ln.startswith('  - ') else 1 if ln.startswith('- ') else 0
+        while depth < d: out.append('<ul>'); depth += 1
+        while depth > d: out.append('</ul>'); depth -= 1
+        if d: out.append('<li>' + inl(ln.split('- ', 1)[1]) + '</li>'); continue
+        m = re.match(r'(#{1,3}) (.*)', ln)
+        if m: out.append('<h%d>%s</h%d>' % (len(m.group(1)) + 2, inl(m.group(2)), len(m.group(1)) + 2))
+        elif ln.startswith('> '): out.append('<p class="q">' + inl(ln[2:]) + '</p>')
+        elif ln.strip(): out.append('<p>' + inl(ln) + '</p>')
+    return ''.join(out) + '</ul>' * depth
+ARC = os.path.join(OUT, 'archive')
+arc_days = sorted([f[:-3] for f in os.listdir(ARC) if re.match(r'\d{4}-\d{2}-\d{2}\.md$', f)], reverse=True) if os.path.isdir(ARC) else []
+arc = ''.join(f'<details class="arc"{" open" if i == 0 else ""}><summary>{d}</summary>{arc_html(io.open(os.path.join(ARC, d + ".md"), encoding="utf-8").read())}</details>' for i, d in enumerate(arc_days)) or '<p>아직 아카이브 없음 — /대시보드최신화 실행 시 생성</p>'
 kp = ''.join(f'<div class="kp"><small>{k}</small><b>{v}</b><span>{s}</span></div>' for k, v, s in kpi)
 
 doc = f'''<!DOCTYPE html>
@@ -106,6 +125,7 @@ radial-gradient(900px 520px at 85% -10%,rgba(54,197,255,.20),transparent 60%),ra
 repeating-linear-gradient(0deg,var(--grid) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 44px)}}
 .scan{{position:fixed;left:0;right:0;height:120px;top:-120px;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(127,227,255,.05),transparent);animation:scan 9s linear infinite}}
 @keyframes scan{{to{{top:110vh}}}}@media (prefers-reduced-motion:reduce){{.scan{{display:none}}}}
+.arc{{border:1px solid var(--line2);border-radius:12px;padding:4px 14px;margin-bottom:10px}}.arc summary{{cursor:pointer;font:700 14px var(--mono);color:var(--cyan);padding:6px 0}}.arc h3{{display:none}}.arc h4{{font-size:14px;margin:12px 0 4px;color:var(--mag)}}.arc h5{{font-size:13px;margin:10px 0 2px;color:var(--warn)}}.arc ul{{margin:2px 0;padding-left:18px}}.arc li{{margin:2px 0;font-weight:400}}.arc li b{{font-weight:700}}.arc .q{{border-left:3px solid var(--mag);padding:3px 10px;margin:6px 0}}
 a{{color:var(--cyan)}}code,.mono{{font-family:var(--mono);font-size:.92em}}
 .top{{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 22px;background:linear-gradient(180deg,rgba(2,8,18,.96),rgba(2,8,18,.84));backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}}
 .top::after{{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--mag),var(--vio),var(--cyan),transparent);opacity:.7}}
@@ -164,7 +184,8 @@ footer{{color:var(--text3);font:500 11px/1.7 var(--mono);text-align:center;margi
 <section><h2><small>04</small>미결 · 다음 할 일</h2>{iss}</section>
 </div></div>
 <section><h2><small>05</small>화면</h2><div class="shots">{shots}</div></section>
-<section><h2><small>06</small>커밋 기록 (GitHub main)</h2><table><tr><th>COMMIT</th><th>TIME</th><th>MESSAGE</th></tr>{cm}</table></section>
+<section><h2><small>06</small>일일 아카이브 <a href="archive/index.html" style="font-size:11px;font-weight:400">전체 보기 ↗</a></h2>{arc}</section>
+<section><h2><small>07</small>커밋 기록 (GitHub main)</h2><table><tr><th>COMMIT</th><th>TIME</th><th>MESSAGE</th></tr>{cm}</table></section>
 <footer>생성: tools/build_dashboard.py · 출처: CHANGELOG.md, git log, 사운드_음원목록.md, 게임 파일 수치 · 음원 전부 CC0</footer>
 </main></body></html>'''
 
@@ -173,4 +194,4 @@ for f in os.listdir(OUT):  # 이전 버전 대시보드 파일만 지움 (이 �
 fn = title + '.html'
 io.open(os.path.join(OUT, fn), 'w', encoding='utf-8').write(doc)
 io.open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(doc)  # 웹 주소 /dashboard/ 용
-print('wrote', fn, len(doc) // 1024, 'KB', '| patches', len(patches), '| commits', len(commits), '| bgm', len(bgm))
+print('wrote', fn, len(doc) // 1024, 'KB', '| archive', len(arc_days), 'days', '| patches', len(patches), '| commits', len(commits), '| bgm', len(bgm))
