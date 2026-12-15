@@ -1,6 +1,6 @@
 // 선봉장: 시대를 가르다 — 서비스 워커 (앱 설치 + 오프라인 실행)
 // 게임 파일을 고치면 VERSION을 올린다 → 휴대폰이 다음 실행 때 새 버전을 받는다
-const VERSION = 'voa-2026-12-15-b';
+const VERSION = 'voa-2026-12-15-c';
 const CORE = ['./', './index.html', './%EC%84%A0%EB%B4%89%EC%9E%A5_%EC%8B%9C%EB%8C%80%EB%A5%BC%EA%B0%80%EB%A5%B4%EB%8B%A4.html',
   './manifest.json', './audio/sfx_data.js', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
