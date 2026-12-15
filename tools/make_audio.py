@@ -34,6 +34,8 @@ OGA = {  # 캐시 파일 이름: 원본 주소 (전부 opengameart.org CC0)
     'bgm_gunpowder.ogg': 'https://opengameart.org/sites/default/files/march2_0.ogg',
     'bgm_modern.ogg': 'https://opengameart.org/sites/default/files/KOHLE%20UND%20STAHL%20KEMISCHER%20KRIEGSPRODUKTION_0.ogg',
     'bgm_future.ogg': 'https://opengameart.org/sites/default/files/space_city_bpm115_0.ogg',
+    'bgm_pursuit.wav': 'https://opengameart.org/sites/default/files/determined_pursuit_loop.wav',   # Determined Pursuit — Emma_MA (CC0)
+    'bgm_rock.mp3': 'https://opengameart.org/sites/default/files/jrpg_battle_loop.mp3',              # JRPG Epic Rock Battle Theme #1 — HydroGene (CC0)
     'war_drums.wav': 'https://opengameart.org/sites/default/files/horde_war_drums_by_william_hector.wav',
 }
 
@@ -108,6 +110,8 @@ BGM = {
     'future': F('bgm_future.ogg'),
     'epic': F('bgm_epic.ogg'),      # 배경음 선택 2: Epic Combat — Chester01 (CC0). 캐시에 없으면 블레이드 워리어스 assets/audio/bgm/liberate.ogg 를 oga/bgm_epic.ogg 로 복사
     'battle': F('bgm_battle.mp3'),  # 배경음 선택 3: Battle Theme A — cynicmusic (CC0). 캐시에 없으면 블레이드 워리어스 assets/audio/bgm/boss.mp3 를 oga/bgm_battle.mp3 로 복사
+    'pursuit': F('bgm_pursuit.wav', loop=True),  # 배경음 선택 4: 결전의 추격 (반복용 원곡이라 자르지 않음)
+    'rock': F('bgm_rock.mp3', loop=True),        # 배경음 선택 5: 록 배틀 (반복 구간 원곡)
     'drums': F('war_drums.wav', loop=True),   # 기지 위기 때 겹쳐 트는 북 (원곡이 반복용이라 자르지 않음)
 }
 
