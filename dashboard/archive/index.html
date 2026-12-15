@@ -8,7 +8,7 @@ h2{font-size:18px;color:#fff;border-bottom:1px solid rgba(127,227,255,.25);paddi
 ul{margin:4px 0;padding-left:20px}li{margin:2px 0}code{font:12px Consolas,monospace;color:#9fe8ff;background:rgba(127,227,255,.1);padding:0 4px;border-radius:4px}
 .q{border-left:3px solid #7fe3ff;padding:4px 10px;background:rgba(127,227,255,.07);border-radius:0 8px 8px 0}
 .st{font-size:11px;font-weight:700;padding:0 6px;border-radius:5px;margin-right:4px}.st.ok{background:#1f8f5a;color:#fff}.st.on{background:#2f8fd8;color:#fff}.st.no{background:#b3261e;color:#fff}</style></head><body><div class="wrap"><header><h1>시대를 가르다 · 일일 개발 아카이브</h1><p>날짜별 운영자 지시 · 배포 버전 · 커밋 · 결정 필요 · 다음 할 일 (최신순 1일)</p></header><nav><a href="#d2026-12-15">2026-12-15</a></nav><article id="d2026-12-15"><h2>2026-12-15 · 시대를 가르다 일일 아카이브</h2>
-<p class="q">운영자 지시 3차(15건 + 아카이브 스킬)를 v0.5.0 · v0.6.0 두 번 배포로 모두 반영. 영어 이름 AGESPLIT, 선봉장 치명타·체력바, 특수 공격 강화, 배경음 5가지, 성장 속도 둔화, 휴대폰 꽉 찬 화면</p>
+<p class="q">운영자 지시 4차. 1~3차(지시 16건)는 v0.5.0 · v0.6.0으로 배포했고, 4차 4건은 미결리스트(M-01~M-04)로 등록해 2026-12-16에 코딩할 예정. AGESPLIT, 선봉장 치명타·체력바, 특수 공격 강화, 배경음 5가지, 성장 둔화, 휴대폰 꽉 찬 화면</p>
 <h3>운영자 지시</h3>
 <ul>
 <li><b>DIR-01</b> <span class="st ok">완료</span> [1차] 모바일 썸네일의 &#x27;선봉장&#x27; 글씨 대신 영어 이름(직접 작명) 슬로건만 표시
@@ -75,6 +75,10 @@ ul{margin:4px 0;padding-left:20px}li{margin:2px 0}code{font:12px Consolas,monosp
 <ul>
 <li>보고: 게임제작_ai/.claude/skills/대시보드최신화 (SKILL.md + archive_today.py) 생성. 게임마다 dashboard/archive/에 날짜별 기록 · 모아 보기 · 스냅숏 저장. 시대를 가르다 대시보드에 06 일일 아카이브 섹션 추가</li>
 </ul></li>
+<li><b>DIR-17</b> <span class="st on">진행 중</span> [4차] 적 기지 방치 시 주기 회복 · 유닛 디자인 차별화 방법 · EXTREME/IMPOSSIBLE 적 진화 1.15배 + IMPOSSIBLE 진격 빈도↑ · 중장갑 뒤 안전거리 → 미결리스트로 남기고 대시보드 반영, 내일 리마인드
+<ul>
+<li>보고: 미결리스트.md에 M-01~M-04로 등록 (현재 코드 값과 처리 방향 포함), 대시보드 04 섹션에 표시. 2026-12-16 20:00 Windows 알림 예약. 코딩은 2026-12-16 진행, M-04는 그날 재보고</li>
+</ul></li>
 </ul>
 <h3>오늘 배포한 버전</h3>
 <h4>v0.6.0 — 2026-12-15</h4>
@@ -104,12 +108,13 @@ ul{margin:4px 0;padding-left:20px}li{margin:2px 0}code{font:12px Consolas,monosp
 <li>포탑 구입창에 피해 · 사거리 · 공격 간격 · 초당 피해 · 공격 방식 표시</li>
 <li>설치된 포탑에 마우스를 올리면(PC) 또는 누르면(모바일, 3.5초) 사거리 영역을 반투명으로 표시. 구입창 버튼에 마우스를 올리면 설치 후 사거리를 미리 보여 줌. 적 포탑도 확인 가능</li>
 </ul>
-<h3>커밋 (4건)</h3>
+<h3>커밋 (5건)</h3>
 <ul>
 <li>21:53 <code>4268504</code> 대시보드: v0.5.0 커밋 기록 갱신</li>
 <li>21:53 <code>dc97ecb</code> v0.5.0: AGESPLIT 아이콘 · 진화 버튼 다음 시대 썸네일 · 특수 공격 아이콘+쿨타임, 10초 맵 전체 위력 2배 · 선봉장 체력바·치명타 · 배경음 3가지 선택 · 미래 배경 한글 삭제 · 포탑 사양·사거리 표시</li>
 <li>22:21 <code>d355b52</code> 대시보드: v0.6.0 커밋 기록 갱신</li>
 <li>22:21 <code>d7864e5</code> v0.6.0: 배경음 5가지(신곡 2) 썸네일 선택 · 선봉장·시대 성장 둔화 · 큰 다음 시대 미리보기 · 특수 공격 그림 2배·15초·운석 방향 · 버튼에 붙는 설명창 · 휴대폰 꽉 찬 화면</li>
+<li>22:52 <code>b7ca96f</code> 대시보드: 일일 아카이브(06 섹션 · archive/2026-12-15) 추가 — /대시보드최신화</li>
 </ul>
 <h3>확인한 것</h3>
 <ul>
@@ -118,6 +123,7 @@ ul{margin:4px 0;padding-left:20px}li{margin:2px 0}code{font:12px Consolas,monosp
 <li>배경음 전환: 메뉴 → 선택한 곡, 전투 → 선택한 곡 재생 확인</li>
 <li>GitHub Pages: v0.6.0 게임 · 신곡 2곡 · 대시보드 200 응답, 드라이브 업로드 대기 0건</li>
 <li>버그 수정: 첫 프레임 시간이 음수가 되어 효과가 거꾸로 흐르며 오류가 나던 문제</li>
+<li>리마인드: 작업 스케줄러 VOA_미결리마인드_20261216 등록 (상태 Ready, 다음 실행 2026-12-16 20:00, 스크립트 문법 오류 0)</li>
 </ul>
 <h3>남은 문제</h3>
 <ul>
@@ -130,9 +136,10 @@ ul{margin:4px 0;padding-left:20px}li{margin:2px 0}code{font:12px Consolas,monosp
 </ul>
 <h3>다음 할 일</h3>
 <ul>
-<li>장기전 교착 해결 (포탑 수비 · 후반 기지 회복 · 러시 규칙 점검)</li>
-<li>휴대폰 길게 누르기 설명창</li>
-<li>/대시보드최신화 수평전개: 벽돌 부수기 · 방랑의 왕관에 정식 대시보드</li>
+<li>미결 M-01 적 기지 주기 회복 · M-03 적 진화 1.15배/IMPOSSIBLE 진격 가속 (2026-12-16 코딩)</li>
+<li>미결 M-04 중장갑 뒤 안전거리 (2026-12-16 재보고) · M-02 유닛 디자인 차별화 방법 검토</li>
+<li>장기전 교착 해결 · 휴대폰 길게 누르기 설명창</li>
+<li>/대시보드최신화 수평전개: 벽돌 부수기 · 방랑의 왕관</li>
 </ul>
 <h3>그날 대시보드 스냅숏</h3>
 <ul>

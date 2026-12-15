@@ -58,6 +58,7 @@ FEATURES = [
     ('브랜드', '영어 이름 AGESPLIT · 앱 아이콘에 AGE/SPLIT만 표시', 'done'),
     ('플랫폼', 'PC 브라우저 · 휴대폰 꽉 찬 화면(비율 맞춤 · 노치 피함 · 전체화면 버튼) · 앱 설치(PWA) · 단일 파일 빌드 · GitHub Pages', 'done'),
     ('온라인 랭킹', '지금은 기기마다 따로 저장. 서버 랭킹은 아직 없음', 'todo'),
+    ('다음 업데이트', '미결리스트 M-01~M-04: 적 기지 주기 회복 · 유닛 디자인 차별화 · 고난도 적 진화/진격 가속 · 중장갑 뒤 안전거리', 'todo'),
     ('밸런스', '현대 vs 미래 N+1 승률 70% (목표 85%) · 봇끼리 HARD 장기전 1판 관찰', 'warn'),
 ]
 ISSUES = [
@@ -88,6 +89,20 @@ eras = ''.join(f'''<div class="era"><div class="sky" style="background:linear-gr
                for k, (ko, en, a, b, g, props, mood) in enumerate(ERAS))
 feats = ''.join(f'<tr><td><span class="st {s}">{dict(done="완료", todo="예정", warn="조정 중")[s]}</span></td><td><b>{E(n)}</b></td><td>{E(d)}</td></tr>' for n, d, s in FEATURES)
 iss = ''.join(f'<div class="is {lv}"><span>{E(k)}</span>{E(t)}</div>' for lv, k, t in ISSUES)
+# 미결리스트.md 의 미결·진행 항목 → '다음 업데이트 예정' 카드 (제목 · 지시 · 처리 방향 첫 안)
+todo = []
+if os.path.exists(os.path.join(ROOT, '미결리스트.md')):
+    for blk in re.split(r'\n## ', rd('미결리스트.md'))[1:]:
+        head, *ls = blk.strip().split('\n')
+        m = re.match(r'\[(미결|진행)\s*·\s*(\S+)\]\s*(M-\d+)\s*(.+)', head)
+        if not m: continue
+        st, pri, mid, ttl = m.groups()  # (title 이름은 대시보드 파일명 변수라 쓰지 않음)
+        sub = re.search(r'\(등록 ([^)]*)\)', ttl); ttl = re.sub(r'\s*\(등록[^)]*\)', '', ttl)
+        ask = next((l.split(':', 1)[1].strip() for l in ls if l.startswith('- 지시:')), '')
+        plan = [l.strip()[3:] for l in ls if re.match(r'\s+1\. ', l)][:1]
+        todo.append((st, pri, mid, ttl, sub.group(1) if sub else '', ask, plan[0] if plan else ''))
+todo_html = ''.join(f'<div class="is todo{" hi" if p == "상" else ""}"><span>{E(mid)} · {E(st)} · 우선 {E(p)}</span><b>{E(t)}</b><br><small>{E(when)}</small><br>{E(ask)}{"<br><i>처리 안: " + esc_md(plan) + "</i>" if plan else ""}</div>' for st, p, mid, t, when, ask, plan in todo)
+iss = (f'<h3 class="sub">다음 업데이트 예정 · 미결리스트 {len(todo)}건</h3>' + todo_html + '<h3 class="sub">기타 미결</h3>' if todo else '') + iss
 shots = ''.join(f'<figure><img src="{shot(n)}" alt="{E(c)}"><figcaption>{E(c)}</figcaption></figure>' for n, c in
                 [('menu', '시작 화면'), ('hero', '아군(시안) vs 적(진홍) 선봉장'), ('sell', '포탑 판매 선택창'), ('rank', '클리어 랭킹 TOP 10')] if shot(n))
 # ---------- 일일 아카이브 (dashboard/archive/YYYY-MM-DD.md · /대시보드최신화 스킬이 씀) ----------
@@ -158,7 +173,7 @@ h2{{margin:0 0 14px;font:700 15px/1 var(--sans);display:flex;align-items:center;
 table{{width:100%;border-collapse:collapse;font-size:12.5px}}td,th{{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}th{{font:600 10px var(--mono);letter-spacing:.16em;color:var(--text3)}}
 td.mono{{color:var(--mag);white-space:nowrap}}
 .st{{font:700 10px/1 var(--mono);padding:4px 7px;border-radius:4px;white-space:nowrap}}.st.done{{color:#02060e;background:var(--ok)}}.st.todo{{color:var(--text2);border:1px solid var(--line2)}}.st.warn{{color:#02060e;background:var(--warn)}}
-.is{{border-left:3px solid var(--text3);padding:8px 12px;margin-bottom:8px;background:rgba(255,255,255,.02);border-radius:0 8px 8px 0;font-size:13px}}.is.warn{{border-color:var(--warn)}}.is.info{{border-color:var(--mag)}}
+.is{{border-left:3px solid var(--text3);padding:8px 12px;margin-bottom:8px;background:rgba(255,255,255,.02);border-radius:0 8px 8px 0;font-size:13px}}.is.warn{{border-color:var(--warn)}}.is.info{{border-color:var(--mag)}}.is.todo{{border-color:#7fe3ff;background:rgba(127,227,255,.05)}}.is.todo.hi{{border-color:var(--warn)}}.is small{{color:var(--text2)}}.is i{{color:var(--text2);font-style:normal}}h3.sub{{font:700 12px var(--mono);letter-spacing:.12em;color:var(--mag);margin:4px 0 8px}}
 .is span{{font:700 10px var(--mono);letter-spacing:.12em;color:var(--text3);margin-right:8px}}
 .shots{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}}@media(max-width:900px){{.shots{{grid-template-columns:repeat(2,1fr)}}}}
 figure{{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}}figure img{{width:100%;display:block}}figcaption{{padding:6px 10px;font-size:12px;color:var(--text2)}}
