@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AGESPLIT">
 <meta property="og:title" content="AGESPLIT"><meta property="og:description" content="Split the ages — 원시부터 미래까지 시대를 진화시키며 적 기지를 부수는 라인 배틀"><meta property="og:image" content="https://racoroco.github.io/vanguard-of-ages/icons/icon-512.png"><meta property="og:type" content="website">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -354,7 +354,9 @@ const critChance=lvl=>CRIT.lo+(CRIT.hi-CRIT.lo)*(clamp(lvl,1,15)-1)/14;
 function heroCritRoll(u){if(u.side===1&&G.diff<CRIT.enemyFrom)return false;return Math.random()<critChance(SD[u.side].hero.lvl)}
 const SKILL_NAME={3:'돌파 돌진',6:'전장의 함성',10:'회전 베기',15:'시대의 일격'};
 const DIFFS=[
- {ko:'EASY',gold:.7,xpNeed:1.3,stat:.9,base:1,think:3,counter:0,special:0,slots:1,hero:-1,heroLv:0,kgold:1.2,rush:0,stars:1,desc:'처음이라면 여기서'},
+ // v0.7.0 EASY 보정: 초보 봇에게도 5분 만에 지던 문제 → 적 골드·체력 HARD와 같게, 공격력 1.3배(atk), 포탑 2칸, 진화 요구치 1.3→1.05, 아군 처치 골드 보너스(1.2) 삭제
+ // 대신 상성 맞추기·특수 공격·선봉장은 계속 없음 (특수 공격을 켜면 15분 교착이 되어 제외). atk = 적 유닛·선봉장 공격력 배율, pAtk = 아군 공격력 배율(기본 1)
+ {ko:'EASY',gold:1,xpNeed:1.05,stat:1,atk:1.3,base:1,think:2.5,counter:0,special:0,slots:2,hero:-1,heroLv:0,kgold:1,rush:0,stars:1,desc:'처음이라면 여기서'},
  {ko:'HARD',gold:1,xpNeed:1,stat:1,base:1,think:2,counter:.3,special:1,slots:2,hero:2,heroLv:0,kgold:1,rush:0,stars:2,desc:'적이 상성을 맞춰 옴'},
  {ko:'EXTREME',gold:1.4,xpNeed:.85,stat:1.1,base:1.2,think:1.5,counter:.6,special:2,slots:3,hero:0,heroLv:0,kgold:1,rush:240,stars:3,desc:'4분마다 대규모 진격'},
  {ko:'IMPOSSIBLE',gold:2,xpNeed:.7,stat:1.25,base:1.5,think:1,counter:.9,special:3,slots:4,hero:0,heroLv:3,kgold:.85,rush:180,stars:5,desc:'적 선봉장 Lv4 시작'},
@@ -363,7 +365,7 @@ const DIFFS=[
 // ================= 저장 =================
 const SAVE_KEY='voa_save_v1';
 const SND_DEF={on:true,bgm:.6,sfx:.8,trk:0};
-const GAME_VER='0.6.1';
+const GAME_VER='0.7.0';
 // 배경음 3가지 (시작 화면 · 일시정지 설정에서 바꿈). 0 = 시대마다 곡이 바뀜, 1·2 = 한 곡을 메뉴와 전투 내내 틂
 const TRACKS=[
  {ko:'시대별 음악',file:null,desc:'시대가 바뀔 때마다 곡도 바뀜 (원시 북 → 미래 신스)'},
@@ -486,7 +488,7 @@ function bgmTick(dt){
 const G={state:'menu',units:[],projs:[],parts:[],texts:[],rings:[],beams:[],strikes:[],sfx:[],camX:0,t:0,speed:1,paused:false,fx:true,shake:0,shakeT:0,hitstop:0,flash:null,bannerT:0,over:false,diff:0,uid:0,kills:0,maxHero:1,overT:0,winner:-1,auto:false,lightning:0};
 const SD=[null,null];
 function newSide(id){return{id,gold:175,xp:0,age:0,depot:0,base:{hp:2500,max:2500},baseMul:1,queue:[],bt:0,slots:[null,null,null,null],slotN:1,spCd:30,
- hero:{lvl:1,xp:0,state:'cool',cd:HERO.first,lvlCd:0,ultCd:0,bt:0,wc:0,ww:0},heroUnit:null,bgFrom:0,bgT:9,ai:null,goldMul:1,kgMul:1,statMul:1,xpNeed:1,rushQ:[],oil:0}}
+ hero:{lvl:1,xp:0,state:'cool',cd:HERO.first,lvlCd:0,ultCd:0,bt:0,wc:0,ww:0},heroUnit:null,bgFrom:0,bgT:9,ai:null,goldMul:1,kgMul:1,statMul:1,atkMul:1,xpNeed:1,rushQ:[],oil:0}}
 const eraOf=s=>SD[s].age;
 function needXp(s){return s.age>=4?Infinity:AGES[s.age+1].xp*s.xpNeed}
 function income(s){return DEPOT[s.depot].r*AGES[s.age].inc*s.goldMul}
@@ -495,7 +497,7 @@ function startBattle(d,opt={}){
  G.diff=d;const D=DIFFS[d];
  Object.assign(G,{evoShown:-1,evoTipT:0,units:[],projs:[],parts:[],texts:[],rings:[],beams:[],strikes:[],sfx:[],t:0,over:false,overT:0,winner:-1,kills:0,maxHero:1,camX:0,paused:false,hitstop:0,flash:null,shake:0});
  SD[0]=newSide(0);SD[1]=newSide(1);
- const e=SD[1];e.goldMul=D.gold;e.statMul=D.stat;e.xpNeed=D.xpNeed;e.baseMul=D.base;e.base.max=e.base.hp=AGES[0].baseHp*D.base;
+ const e=SD[1];e.goldMul=D.gold;e.statMul=D.stat;e.atkMul=D.atk||1;SD[0].atkMul=D.pAtk||1;e.xpNeed=D.xpNeed;e.baseMul=D.base;e.base.max=e.base.hp=AGES[0].baseHp*D.base;
  SD[0].kgMul=D.kgold;e.kgMul=D.gold;
  e.ai={cfg:D,think:1.5,evoDelay:-1,nextRush:D.rush||0,warned:false};
  if(D.heroLv){e.hero.lvl=1+D.heroLv;e.hero.xp=HERO.xp[D.heroLv]}
@@ -507,8 +509,8 @@ function startBattle(d,opt={}){
 
 // ================= 유닛 생성 =================
 function spawnUnit(side,def){
- const s=SD[side];const m=side===1?s.statMul:1;
- const u={id:++G.uid,side,def,e:def.e,role:def.role,x:side?2350:210,y:GY+rnd(-6,6),hp:def.hp*m,max:def.hp*m,dmg:def.dmg*m,iv:def.iv,rng:def.rng,spd:def.spd,
+ const s=SD[side];const m=side===1?s.statMul:1,am=m*s.atkMul;
+ const u={id:++G.uid,side,def,e:def.e,role:def.role,x:side?2350:210,y:GY+rnd(-6,6),hp:def.hp*m,max:def.hp*m,dmg:def.dmg*am,iv:def.iv,rng:def.rng,spd:def.spd,
   kg:def.kg,kx:def.kx,cd:rnd(0,.3),walk:rnd(0,6),anim:0,stun:0,slowT:0,burnT:0,burnD:0,buffT:0,hitF:0,moving:false,charged:false,big:def.role==='hv'};
  G.units.push(u);return u;
 }
@@ -687,7 +689,7 @@ function updStrikes(dt){
 }
 
 // ================= 선봉장 =================
-function heroStats(s){const h=s.hero,e=s.age,m=(s.id===1?s.statMul:1)*S[e];return{max:HERO.hp[h.lvl-1]*m,dmg:HERO.dmg[h.lvl-1]*m,iv:HERO.iv[h.lvl-1]}}
+function heroStats(s){const h=s.hero,e=s.age,m=(s.id===1?s.statMul:1)*S[e];return{max:HERO.hp[h.lvl-1]*m,dmg:HERO.dmg[h.lvl-1]*m*s.atkMul,iv:HERO.iv[h.lvl-1]}}
 function summonHero(side){
  const s=SD[side],h=s.hero;if(h.state!=='ready'||G.over)return false;
  const st=heroStats(s);

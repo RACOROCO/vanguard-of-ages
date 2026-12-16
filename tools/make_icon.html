@@ -1,0 +1,107 @@
+<!DOCTYPE html><html><body style="margin:0;background:#000"><canvas id="c" width="512" height="512"></canvas><script>
+// AGESPLIT 앱 아이콘 v2: 글씨 없이 '진영 대 진영' 격돌 장면 (512 기준 좌표, 마스크 안전영역 = 중심 반경 205 안에 핵심 배치)
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function draw(N){
+ seed=7;const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.scale(N/512,N/512);
+ const CX=256,CY=127; // 무기가 부딪치는 지점
+ // ── 하늘: 왼쪽 아군 청색 / 오른쪽 적 진홍, 사선으로 갈림
+ let L=g.createLinearGradient(0,0,0,512);L.addColorStop(0,'#04122e');L.addColorStop(.55,'#0d4a8a');L.addColorStop(1,'#061a36');
+ g.fillStyle=L;g.fillRect(0,0,512,512);
+ g.save();g.beginPath();g.moveTo(330,-10);g.lineTo(522,-10);g.lineTo(522,522);g.lineTo(182,522);g.closePath();g.clip();
+ let Rr=g.createLinearGradient(0,0,0,512);Rr.addColorStop(0,'#2a0410');Rr.addColorStop(.55,'#8c1626');Rr.addColorStop(1,'#2a0610');
+ g.fillStyle=Rr;g.fillRect(0,0,512,512);g.restore();
+ // 갈림선 금빛 사선 (흐리게, 뒤쪽)
+ g.save();g.globalAlpha=.55;g.strokeStyle='#ffd84a';g.lineWidth=3;g.shadowColor='#ffd84a';g.shadowBlur=18;g.beginPath();g.moveTo(330,-10);g.lineTo(182,522);g.stroke();g.restore();
+ // 격돌 빛
+ let gl=g.createRadialGradient(CX,CY,0,CX,CY,260);gl.addColorStop(0,'rgba(255,246,214,.95)');gl.addColorStop(.12,'rgba(255,210,110,.7)');gl.addColorStop(.4,'rgba(255,140,60,.18)');gl.addColorStop(1,'rgba(255,120,40,0)');
+ g.fillStyle=gl;g.fillRect(0,0,512,512);
+ // 빛줄기
+ g.save();g.translate(CX,CY);g.globalCompositeOperation='lighter';
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2+R()*.2,w=.025+R()*.04,len=180+R()*160;g.fillStyle='rgba(255,220,150,'+(.05+R()*.08)+')';g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-w)*len,Math.sin(a-w)*len);g.lineTo(Math.cos(a+w)*len,Math.sin(a+w)*len);g.closePath();g.fill()}
+ g.restore();
+ // ── 먼 산·지평선
+ g.fillStyle='rgba(3,6,14,.55)';g.beginPath();g.moveTo(0,360);for(let x=0;x<=512;x+=32)g.lineTo(x,330+Math.sin(x*.031)*14+R()*10);g.lineTo(512,512);g.lineTo(0,512);g.fill();
+ // ── 뒤 군대: 양쪽에서 몰려오는 병사 실루엣 + 깃발
+ function trooper(x,y,s,dir,col){g.save();g.translate(x,y);g.scale(dir*s,s);g.fillStyle=col;g.strokeStyle=col;g.lineCap='round';
+  g.lineWidth=5;g.beginPath();g.moveTo(-4,0);g.lineTo(0,-14);g.lineTo(5,0);g.stroke(); // 다리
+  g.lineWidth=7;g.beginPath();g.moveTo(0,-14);g.lineTo(3,-30);g.stroke(); // 몸
+  g.beginPath();g.arc(4,-35,4.5,0,7);g.fill(); // 머리
+  g.lineWidth=2;g.beginPath();g.moveTo(-6,-14);g.lineTo(14,-52);g.stroke(); // 창
+  g.restore()}
+ function flag(x,y,dir,col){g.save();g.translate(x,y);g.strokeStyle='#05070d';g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(0,-80);g.stroke();
+  g.fillStyle=col;g.beginPath();g.moveTo(0,-80);g.quadraticCurveTo(dir*18,-86,dir*34,-76);g.lineTo(dir*28,-66);g.lineTo(dir*34,-56);g.quadraticCurveTo(dir*18,-62,0,-56);g.closePath();g.fill();g.restore()}
+ // 지평선 노을: 뒤 군대 실루엣이 보이게
+ {const hz=g.createLinearGradient(0,330,0,420);hz.addColorStop(0,'rgba(255,150,80,0)');hz.addColorStop(.55,'rgba(255,150,80,.28)');hz.addColorStop(1,'rgba(255,150,80,0)');g.fillStyle=hz;g.fillRect(0,330,512,90);}
+ flag(58,392,1,'#3fe6ff');flag(112,402,1,'#1c8fd0');flag(454,392,-1,'#ff3d5a');flag(400,402,-1,'#c0182e');
+ for(let row=0;row<3;row++){const y=388+row*22,s=.9+row*.25,a=.75+row*.1;
+  for(let i=0;i<9;i++){trooper(-10+i*22+row*8+R()*8,y+R()*4,s,1,'rgba(4,10,24,'+a+')');trooper(522-i*22-row*8-R()*8,y+R()*4,s,-1,'rgba(22,4,8,'+a+')')}}
+ // 흙먼지
+ for(let i=0;i<40;i++){const x=120+R()*272,y=380+R()*70,r=10+R()*26;const d=g.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,'rgba(255,190,120,.10)');d.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=d;g.fillRect(x-r,y-r,r*2,r*2)}
+ // ── 앞쪽 두 장수 (실루엣 + 격돌 빛을 받는 테두리)
+ const W={ // 왼쪽(아군) 기준 관절, 오른쪽은 x를 512-x로 뒤집음
+  backFoot:[44,460],backKnee:[88,410],hip:[142,344],frontKnee:[196,384],frontFoot:[204,458],
+  neck:[166,242],head:[176,212],shB:[150,258],elB:[180,268],shF:[174,252],elF:[204,240],hand:[214,196]};
+ function warrior(side){const f=side?(p=>[512-p[0],p[1]]):(p=>p);const P={};for(const k in W)P[k]=f(W[k]);const dir=side?-1:1;
+  const body=(col,ox,oy)=>{g.save();g.translate(ox,oy);g.fillStyle=col;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';
+   const ln=(a,b,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+   const pl=(a,b,c2,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.stroke()};
+   // 망토(아군) / 털가죽 망토(적)
+   g.beginPath();const n=P.neck;g.moveTo(n[0]-dir*6,n[1]+6);g.quadraticCurveTo(n[0]-dir*60,n[1]+30,n[0]-dir*78,n[1]+(side?86:104));g.lineTo(n[0]-dir*(side?48:56),n[1]+(side?84:96));g.quadraticCurveTo(n[0]-dir*30,n[1]+56,n[0]-dir*14,n[1]+50);g.closePath();g.fill();
+   pl(P.backFoot,P.backKnee,P.hip,26);pl(P.frontFoot,P.frontKnee,P.hip,28);
+   // 발
+   ln(P.backFoot,[P.backFoot[0]+dir*10,P.backFoot[1]+2],18);ln(P.frontFoot,[P.frontFoot[0]+dir*18,P.frontFoot[1]],18);
+   // 몸통: 엉덩이~목 사다리꼴, 적은 더 두껍게
+   const wd=side?38:32;g.beginPath();g.moveTo(P.hip[0]-dir*20,P.hip[1]+6);g.lineTo(P.hip[0]+dir*16,P.hip[1]+4);g.lineTo(P.neck[0]+dir*(wd-8),P.neck[1]+14);g.lineTo(P.neck[0]-dir*wd,P.neck[1]+22);g.closePath();g.fill();
+   // 어깨 갑옷
+   g.beginPath();g.ellipse(P.shF[0]-dir*2,P.shF[1]+2,side?22:18,side?16:13,dir*-.3,0,7);g.fill();
+   pl(P.shB,P.elB,P.hand,18);pl(P.shF,P.elF,P.hand,20);
+   g.beginPath();g.arc(P.hand[0],P.hand[1],10,0,7);g.fill();
+   // 머리 + 투구
+   const h=P.head;g.beginPath();g.arc(h[0],h[1],side?24:22,0,7);g.fill();
+   if(!side){ // 아군: 볏 달린 투구
+    g.beginPath();g.moveTo(h[0]-14,h[1]-16);g.quadraticCurveTo(h[0]-30,h[1]-58,h[0]-72,h[1]-40);g.quadraticCurveTo(h[0]-40,h[1]-34,h[0]-8,h[1]-2);g.closePath();g.fill();
+    g.beginPath();g.moveTo(h[0]+8,h[1]+6);g.lineTo(h[0]+30,h[1]+12);g.lineTo(h[0]+12,h[1]+22);g.closePath();g.fill();
+   }else{ // 적: 뿔 투구
+    for(const s2 of[-1,1]){g.beginPath();g.moveTo(h[0]+s2*10,h[1]-14);g.quadraticCurveTo(h[0]+s2*44,h[1]-30,h[0]+s2*38,h[1]-66);g.quadraticCurveTo(h[0]+s2*30,h[1]-36,h[0]+s2*2,h[1]-22);g.closePath();g.fill()}
+    g.beginPath();g.moveTo(h[0]-14,h[1]+14);g.lineTo(h[0]+2,h[1]+44);g.lineTo(h[0]+16,h[1]+12);g.closePath();g.fill(); // 수염
+   }
+   g.restore()};
+  const rim=side?'#ff7a4a':'#9ff3ff',lit=side?'rgba(255,120,80,.9)':'rgba(127,227,255,.9)';
+  g.save();g.shadowColor=lit;g.shadowBlur=16;body(rim,dir*4,-3);g.restore();
+  body('#070a12',0,0);
+  // 투구 눈빛
+  const h=P.head;g.fillStyle=side?'#ff3d5a':'#3fe6ff';g.shadowColor=g.fillStyle;g.shadowBlur=10;g.beginPath();g.ellipse(h[0]+dir*12,h[1]-2,5,2.5,0,0,7);g.fill();g.shadowBlur=0;
+ }
+ // 무기: 손 → 격돌점 너머로
+ function weapon(side){const dir=side?-1:1,hx=side?298:214,hy=196,ang=side?Math.PI+1.017:-1.017,len=178;
+  const ex=hx+Math.cos(ang)*len,ey=hy+Math.sin(ang)*len;g.save();g.lineCap='round';
+  if(!side){ // 아군 장검: 빛나는 청백색 칼날
+   g.shadowColor='#7fe3ff';g.shadowBlur=22;g.strokeStyle='#e8fbff';g.lineWidth=11;g.beginPath();g.moveTo(hx+Math.cos(ang)*26,hy+Math.sin(ang)*26);g.lineTo(ex,ey);g.stroke();
+   g.shadowBlur=0;g.strokeStyle='#5fd6ff';g.lineWidth=3;g.beginPath();g.moveTo(hx+Math.cos(ang)*30,hy+Math.sin(ang)*30);g.lineTo(ex-Math.cos(ang)*8,ey-Math.sin(ang)*8);g.stroke();
+   const gx=hx+Math.cos(ang)*22,gy=hy+Math.sin(ang)*22,px=-Math.sin(ang),py=Math.cos(ang);
+   g.strokeStyle='#070a12';g.lineWidth=9;g.beginPath();g.moveTo(gx+px*20,gy+py*20);g.lineTo(gx-px*20,gy-py*20);g.stroke();
+   g.strokeStyle='#070a12';g.lineWidth=8;g.beginPath();g.moveTo(hx-Math.cos(ang)*14,hy-Math.sin(ang)*14);g.lineTo(gx,gy);g.stroke();
+  }else{ // 적 도끼: 자루 + 초승달 날
+   g.strokeStyle='#070a12';g.lineWidth=10;g.beginPath();g.moveTo(hx-Math.cos(ang)*20,hy-Math.sin(ang)*20);g.lineTo(ex,ey);g.stroke();
+   const bx=ex-Math.cos(ang)*18,by=ey-Math.sin(ang)*18,px=-Math.sin(ang),py=Math.cos(ang);
+   g.save();g.translate(bx,by);g.rotate(Math.atan2(py,px));g.shadowColor='#ff5a3a';g.shadowBlur=18;
+   g.fillStyle='#ffb27a';g.beginPath();g.moveTo(0,-6);g.quadraticCurveTo(34,-40,58,-6);g.quadraticCurveTo(44,10,58,30);g.quadraticCurveTo(30,20,0,14);g.closePath();g.fill();
+   g.shadowBlur=0;g.fillStyle='#2a0a10';g.beginPath();g.moveTo(4,-2);g.quadraticCurveTo(30,-26,48,-4);g.quadraticCurveTo(36,10,48,22);g.quadraticCurveTo(26,14,4,10);g.closePath();g.fill();g.restore();
+  }
+  g.restore()}
+ warrior(0);warrior(1);weapon(1);weapon(0);
+ // 격돌 불꽃
+ g.save();g.globalCompositeOperation='lighter';
+ let sp=g.createRadialGradient(CX,CY,0,CX,CY,60);sp.addColorStop(0,'rgba(255,255,255,1)');sp.addColorStop(.25,'rgba(255,230,150,.8)');sp.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=sp;g.fillRect(CX-60,CY-60,120,120);
+ g.lineCap='round';for(let i=0;i<26;i++){const a=R()*Math.PI*2,r0=8+R()*10,r1=r0+20+R()*70;g.strokeStyle=R()<.5?'rgba(255,240,190,.9)':'rgba(255,170,70,.85)';g.lineWidth=1.5+R()*2.5;g.beginPath();g.moveTo(CX+Math.cos(a)*r0,CY+Math.sin(a)*r0);g.lineTo(CX+Math.cos(a)*r1,CY+Math.sin(a)*r1);g.stroke()}
+ // 4갈래 섬광
+ g.fillStyle='rgba(255,255,240,.9)';for(const a of[0,Math.PI/2]){g.save();g.translate(CX,CY);g.rotate(a+.35);g.beginPath();g.moveTo(-70,0);g.lineTo(0,-4);g.lineTo(70,0);g.lineTo(0,4);g.closePath();g.fill();g.restore()}
+ g.restore();
+ // 떠다니는 불티
+ for(let i=0;i<46;i++){const x=R()*512,y=R()*430,r=.8+R()*2.2;g.fillStyle=R()<.5?'rgba(255,200,110,'+(.4+R()*.5)+')':(x<256?'rgba(127,227,255,.6)':'rgba(255,90,90,.6)');g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ // 비네트
+ const v=g.createRadialGradient(256,240,150,256,256,380);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(2,3,8,.78)');g.fillStyle=v;g.fillRect(0,0,512,512);
+ return c}
+const big=draw(512);document.getElementById('c').getContext('2d').drawImage(big,0,0);
+window.OUT={i512:big.toDataURL('image/png'),i192:draw(192).toDataURL('image/png'),i180:draw(180).toDataURL('image/png'),jpg:big.toDataURL('image/jpeg',.85)};
+</script></body></html>

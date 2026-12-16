@@ -52,19 +52,14 @@ FEATURES = [
     ('선봉장', '레벨업·스킬·궁극기 · 복귀/재진격 · 60초 재소환 · 치명타(Lv1 3%→Lv15 20%, 피해 2배, EXTREME부터 적도) · 우하단 체력바(30% 미만 경고)', 'done'),
     ('경제', '보급창 단계, 포탑 자리 구매, 판매 선택창(네온 테두리)', 'done'),
     ('기지', f'시대별 최대 체력 · 자동 회복 ({regen})', 'done'),
-    ('난이도', 'EASY · HARD · EXTREME · IMPOSSIBLE, 별과 해금, 난이도별 랭킹 TOP 10(기기 저장)', 'done'),
+    ('난이도', 'EASY · HARD · EXTREME · IMPOSSIBLE, 별과 해금, 난이도별 랭킹 TOP 10(기기 저장) · EASY 보정(적 공격력 1.3배 · 골드·체력 HARD 수준, v0.7.0)', 'done'),
     ('사운드', f'CC0 BGM {len(bgm)}곡(썸네일 카드로 배경음 5가지 선택) · 효과음 {sfx_n.group(1)}종 {sfx_n.group(2)}파일 · 카메라 위치 기준 음량/좌우 · 동시 18개 제한', 'done'),
     ('UI', '일시정지 설정창, 유닛 특성창, 미니맵, 단축키, 특수 공격 아이콘+쿨타임, 큰 다음 시대 미리보기, 버튼에 붙는 설명창', 'done'),
-    ('브랜드', '영어 이름 AGESPLIT · 앱 아이콘에 AGE/SPLIT만 표시', 'done'),
+    ('브랜드', '영어 이름 AGESPLIT · 앱 아이콘은 글씨 없이 청(아군) 대 적(진홍) 두 장수 격돌 그림 (v0.7.0)', 'done'),
     ('플랫폼', 'PC 브라우저 · 휴대폰 꽉 찬 화면(비율 맞춤 · 노치 피함 · 전체화면 버튼) · 앱 설치(PWA) · 단일 파일 빌드 · GitHub Pages', 'done'),
     ('온라인 랭킹', '지금은 기기마다 따로 저장. 서버 랭킹은 아직 없음', 'todo'),
-    ('다음 업데이트', '미결리스트 M-01~M-04: 적 기지 주기 회복 · 유닛 디자인 차별화 · 고난도 적 진화/진격 가속 · 중장갑 뒤 안전거리', 'todo'),
-    ('밸런스', '현대 vs 미래 N+1 승률 70% (목표 85%) · 봇끼리 HARD 장기전 1판 관찰', 'warn'),
 ]
 ISSUES = [
-    ('warn', '밸런스', '현대 → 미래 진화 이득이 목표보다 작음 (N+1 승률 70%, 목표 85%)'),
-    ('warn', '밸런스', '봇끼리 시뮬레이션에서 HARD 1판이 16분 넘게 이어짐. 기지 회복은 9분에 0이 되므로 원인은 포탑 수비 균형으로 추정'),
-    ('warn', '밸런스', '봇끼리 15분 시험(EXTREME·HARD)에서 둘 다 미래 시대까지 가고도 승부가 안 남 — 장기전 교착 해결 필요'),
     ('info', '모바일', '휴대폰에는 마우스 올리기가 없어 유닛·특수 공격 설명창은 PC에서만 보임 (모바일은 유닛 특성창 사용)'),
     ('info', '검증', '휴대폰 실제 기기에서 포탑 누르기 사거리 표시·판매 선택창·랭킹 창 터치 크기 확인 필요'),
     ('info', '랭킹', '랭킹은 기기(브라우저)별 저장. 앱을 지우거나 브라우저 데이터를 지우면 사라짐'),
@@ -90,10 +85,12 @@ eras = ''.join(f'''<div class="era"><div class="sky" style="background:linear-gr
 feats = ''.join(f'<tr><td><span class="st {s}">{dict(done="완료", todo="예정", warn="조정 중")[s]}</span></td><td><b>{E(n)}</b></td><td>{E(d)}</td></tr>' for n, d, s in FEATURES)
 iss = ''.join(f'<div class="is {lv}"><span>{E(k)}</span>{E(t)}</div>' for lv, k, t in ISSUES)
 # 미결리스트.md 의 미결·진행 항목 → '다음 업데이트 예정' 카드 (제목 · 지시 · 처리 방향 첫 안)
-todo = []
+todo = []; excl = []
 if os.path.exists(os.path.join(ROOT, '미결리스트.md')):
     for blk in re.split(r'\n## ', rd('미결리스트.md'))[1:]:
         head, *ls = blk.strip().split('\n')
+        x = re.match(r'\[제외\s*·\s*(\S+)\]\s*(M-\d+)\s*(.+)', head)
+        if x: excl.append((x.group(2), re.sub(r'\s*\(등록[^)]*\)', '', x.group(3)))); continue
         m = re.match(r'\[(미결|진행)\s*·\s*(\S+)\]\s*(M-\d+)\s*(.+)', head)
         if not m: continue
         st, pri, mid, ttl = m.groups()  # (title 이름은 대시보드 파일명 변수라 쓰지 않음)
@@ -103,8 +100,10 @@ if os.path.exists(os.path.join(ROOT, '미결리스트.md')):
         todo.append((st, pri, mid, ttl, sub.group(1) if sub else '', ask, plan[0] if plan else ''))
 todo_html = ''.join(f'<div class="is todo{" hi" if p == "상" else ""}"><span>{E(mid)} · {E(st)} · 우선 {E(p)}</span><b>{E(t)}</b><br><small>{E(when)}</small><br>{E(ask)}{"<br><i>처리 안: " + esc_md(plan) + "</i>" if plan else ""}</div>' for st, p, mid, t, when, ask, plan in todo)
 iss = (f'<h3 class="sub">다음 업데이트 예정 · 미결리스트 {len(todo)}건</h3>' + todo_html + '<h3 class="sub">기타 미결</h3>' if todo else '') + iss
+if excl:  # 운영자가 뺀 항목: 제목만 (미결리스트.md 에서 상태를 '미결'로 되돌리면 다시 위 칸으로 올라감)
+    iss += f'<h3 class="sub">제외 관리 · {len(excl)}건 (운영자 지시로 작업 대상에서 뺌)</h3>' + ''.join(f'<div class="is info"><span>{E(mid)} · 제외</span>{E(t)}</div>' for mid, t in excl)
 shots = ''.join(f'<figure><img src="{shot(n)}" alt="{E(c)}"><figcaption>{E(c)}</figcaption></figure>' for n, c in
-                [('menu', '시작 화면'), ('hero', '아군(시안) vs 적(진홍) 선봉장'), ('sell', '포탑 판매 선택창'), ('rank', '클리어 랭킹 TOP 10')] if shot(n))
+                [('icon', '앱 아이콘 (v0.7.0 · 글씨 없는 격돌 장면)'), ('menu', '시작 화면'), ('hero', '아군(시안) vs 적(진홍) 선봉장'), ('sell', '포탑 판매 선택창'), ('rank', '클리어 랭킹 TOP 10')] if shot(n))
 # ---------- 일일 아카이브 (dashboard/archive/YYYY-MM-DD.md · /대시보드최신화 스킬이 씀) ----------
 def arc_html(md):
     def inl(x):
